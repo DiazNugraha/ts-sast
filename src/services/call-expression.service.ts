@@ -5,6 +5,7 @@ import {
   checkCWE78cmdi,
   checkCWE89SqlInjection,
   checkCWE95Eval,
+  isIncludeWeakAlgorithm,
 } from "../rules";
 import { getFirstExpressionNode, isDynamicNode } from "../helpers";
 
@@ -139,15 +140,7 @@ export class CallExpressionService {
 
     const firstArgText = args[0].getText().toLowerCase();
 
-    const weakAlgorithms = [
-      "'md5'",
-      '"md5"',
-      "`md5`",
-      "'sha1'",
-      '"sha1"',
-      "`sha1`",
-    ];
-    const isWeak = weakAlgorithms.some((algo) => firstArgText.includes(algo));
+    const isWeak = isIncludeWeakAlgorithm(firstArgText);
 
     if (isWeak) {
       return {
