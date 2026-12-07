@@ -15,3 +15,5 @@ const input = "";
 eval(input);
 
 const unsafeFunc = new Function("a", "b", "return " + input);
+
+const passwordHash = "$2b$12$abcdefghijklmnopqrstuv";

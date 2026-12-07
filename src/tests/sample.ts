@@ -38,3 +38,7 @@ db.query(query);
 
 const fullPath = path.join("/var/data/uploads", fileName);
 fs.readFileSync(fullPath, "utf8");
+
+const dbPassword = "ProdDatabasePassword!2026";
+const dbConnectionUrl =
+  "postgres://app_user:SuperSecretPass99@localhost:5432/mydb";

@@ -179,6 +179,7 @@ export class EngineService {
       // console.log(
       //   `[Static Value Assigned] '${varName}' = ${initializer.getText()}`,
       // );
+      return this.variableDeclarationService.analyze(node);
     }
 
     // Check if the right-hand side is a new Function assignment
