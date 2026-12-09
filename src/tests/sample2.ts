@@ -17,3 +17,9 @@ eval(input);
 const unsafeFunc = new Function("a", "b", "return " + input);
 
 const passwordHash = "$2b$12$abcdefghijklmnopqrstuv";
+const a = "123123";
+
+const clientConfig = {
+  apiKey: a,
+  authKey: "https://api.example.com",
+};

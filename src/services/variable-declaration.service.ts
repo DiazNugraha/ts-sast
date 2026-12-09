@@ -62,27 +62,55 @@ export class VariableDeclarationService {
     const initializer = node.getInitializer();
     if (!initializer) return null;
 
-    const literalValue = getLiteralStringValue(initializer);
+    if (Node.isStringLiteral(initializer)) {
+      const literalValue = getLiteralStringValue(initializer);
+      if (literalValue !== null && isSensitiveVariableName(name)) {
+        return {
+          file: node.getSourceFile().getFilePath(),
+          ruleId: "cwe-798-hardcoded-credential",
+          cwe: "CWE-798",
+          message: `Potential hardcoded credential assigned to '${name}'. Load secrets from environment variables or a secret manager instead.`,
+          line: node.getStartLineNumber(),
+        };
+      }
 
-    if (literalValue !== null && isSensitiveVariableName(name)) {
-      return {
-        file: node.getSourceFile().getFilePath(),
-        ruleId: "cwe-798-hardcoded-credential",
-        cwe: "CWE-798",
-        message: `Potential hardcoded credential assigned to '${name}'. Load secrets from environment variables or a secret manager instead.`,
-        line: node.getStartLineNumber(),
-      };
+      if (literalValue !== null && hasEmbeddedCredentialsInUri(literalValue)) {
+        return {
+          file: node.getSourceFile().getFilePath(),
+          ruleId: "cwe-798-hardcoded-credential",
+          cwe: "CWE-798",
+          message: `Potential Embedded credentials in connection string assigned to '${name}'`,
+
+          line: node.getStartLineNumber(),
+        };
+      }
     }
 
-    if (literalValue !== null && hasEmbeddedCredentialsInUri(literalValue)) {
-      return {
-        file: node.getSourceFile().getFilePath(),
-        ruleId: "cwe-798-hardcoded-credential",
-        cwe: "CWE-798",
-        message: `Potential Embedded credentials in connection string assigned to '${name}'`,
+    if (Node.isObjectLiteralExpression(initializer)) {
+      const taintedVars: string[] = [];
+      for (const prop of initializer.getProperties()) {
+        if (!Node.isPropertyAssignment(prop)) continue;
 
-        line: node.getStartLineNumber(),
-      };
+        const init = prop.getInitializer();
+        if (!init) continue;
+
+        const rawName = prop.getName();
+        const cleanName = rawName.replace(/^['"]|['"]$/g, "");
+
+        if (isSensitiveVariableName(cleanName) && Node.isStringLiteral(init)) {
+          taintedVars.push(cleanName);
+        }
+      }
+
+      if (taintedVars.length > 0) {
+        return {
+          file: node.getSourceFile().getFilePath(),
+          ruleId: "cwe-798-hardcoded-credential",
+          cwe: "CWE-798",
+          message: `Potential hardcoded credentials in object '${name}' for properties: ${taintedVars.map((tv) => `'${tv}'`).join(",")}`,
+          line: node.getStartLineNumber(),
+        };
+      }
     }
 
     return null;
