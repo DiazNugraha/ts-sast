@@ -12,7 +12,11 @@ import {
   VariableDeclaration,
   VariableStatement,
 } from "ts-morph";
-import { CallExpressionService, VariableDeclarationService } from "../services";
+import {
+  BinaryExpressionService,
+  CallExpressionService,
+  VariableDeclarationService,
+} from "../services";
 import { NewExpressionService } from "../services/new-expression.service";
 
 export class EngineService {
@@ -24,6 +28,8 @@ export class EngineService {
     new NewExpressionService();
   private readonly variableDeclarationService: VariableDeclarationService =
     new VariableDeclarationService();
+  private readonly binaryExpressionService: BinaryExpressionService =
+    new BinaryExpressionService();
 
   analyze(sourceFile: SourceFile): IVulnerability[] {
     const vulns: IVulnerability[] = [];
@@ -128,11 +134,11 @@ export class EngineService {
     node.forEachChild((n) => {
       if (Node.isBinaryExpression(n)) {
         const res = this.handleBinaryExpression(n);
-        if (res) vulns.push(res);
+        if (res.length > 0) vulns.push(...res);
       }
       if (Node.isCallExpression(n)) {
         const res = this.handleCallExpression(n);
-        if (res) vulns.push(...res);
+        if (res.length > 0) vulns.push(...res);
       }
     });
 
@@ -204,14 +210,8 @@ export class EngineService {
     return null;
   }
 
-  private handleBinaryExpression(
-    node: BinaryExpression,
-  ): IVulnerability | null {
-    // console.log(
-    //   `[BinaryExpression] Found Binary Expression: ${node.getLeft().getText()} ${node.getOperatorToken().getText()} ${node.getRight().getText()}`,
-    // );
-
-    return null;
+  private handleBinaryExpression(node: BinaryExpression): IVulnerability[] {
+    return this.binaryExpressionService.analyze(node);
   }
 
   private handleCallExpression(node: CallExpression): IVulnerability[] {

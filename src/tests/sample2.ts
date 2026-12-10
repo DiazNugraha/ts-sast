@@ -23,3 +23,12 @@ const clientConfig = {
   apiKey: a,
   authKey: "https://api.example.com",
 };
+
+let fallbackSigningKey = "hardcoded-signing-key-value";
+fallbackSigningKey = "overwritten-hardcoded-key-value";
+
+const config: Record<string, string> = {};
+config.secretKey = "hardcoded-signing-key-value";
+
+const secrets: Record<string, string> = {};
+secrets["authToken"] = "ghp_ExampleTokenString1234567890";
