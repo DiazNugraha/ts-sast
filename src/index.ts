@@ -1,6 +1,6 @@
 import { Project } from "ts-morph";
-import { EngineService } from "./utils";
 import path from "path";
+import { EngineService } from "./services";
 
 function main() {
   const project = new Project({
