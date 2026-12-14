@@ -1,17 +1,35 @@
 import { BinaryExpression, Node, SyntaxKind } from "ts-morph";
 import { getElementAccessKeyName, getLiteralStringValue } from "../helpers";
-import { isSensitiveVariableName } from "../rules";
+import {
+  checkCWE798HardcodedCredential,
+  isSensitiveVariableName,
+} from "../rules";
 
 export class BinaryExpressionService {
   constructor() {}
 
   analyze(node: BinaryExpression): IVulnerability[] {
     const vulns: IVulnerability[] = [];
+    const right = node.getRight();
 
     // Check for EqualsToken operator
     if (node.getOperatorToken().getKind() === SyntaxKind.EqualsToken) {
-      const res = this.checkCWE798HardcodedCredential(node);
-      if (res) vulns.push(res);
+      if (checkCWE798HardcodedCredential(right.getText())) {
+        const res = this.checkCWE798HardcodedCredential(node);
+        if (res) vulns.push(res);
+      }
+    }
+
+    // Check for EqualsEqualsToken / EqualsEqualsEqualsToken operator
+    if (
+      node.getOperatorToken().getKind() ===
+        SyntaxKind.EqualsEqualsEqualsToken ||
+      node.getOperatorToken().getKind() === SyntaxKind.EqualsEqualsToken
+    ) {
+      if (checkCWE798HardcodedCredential(right.getText())) {
+        const res = this.checkCWE798HardcodedCredential(node);
+        if (res) vulns.push(res);
+      }
     }
 
     return vulns;

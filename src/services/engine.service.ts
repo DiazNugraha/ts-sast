@@ -3,6 +3,7 @@ import {
   CallExpression,
   ExpressionStatement,
   FunctionDeclaration,
+  IfStatement,
   NewExpression,
   Node,
   ReturnStatement,
@@ -80,6 +81,11 @@ export class EngineService {
     // Check Return Statement
     else if (Node.isReturnStatement(node)) {
       return this.handleReturnStatement(node);
+    }
+
+    // Check If Statement
+    else if (Node.isIfStatement(node)) {
+      return this.handleIfStatement(node);
     }
 
     return null;
@@ -225,5 +231,31 @@ export class EngineService {
   private handleReturnStatement(node: ReturnStatement): IVulnerability | null {
     // console.log(`[ReturnStatement] Found return on: ${node.getText()}`);
     return null;
+  }
+
+  private handleIfStatement(node: IfStatement): IVulnerability[] {
+    const expressionNode = node.getExpression();
+    const vulns: IVulnerability[] = [];
+
+    let elseStatement = node.getElseStatement();
+
+    if (Node.isBinaryExpression(expressionNode)) {
+      const res = this.binaryExpressionService.analyze(expressionNode);
+      if (res) vulns.push(...res);
+    }
+
+    while (elseStatement) {
+      if (!Node.isIfStatement(elseStatement)) break;
+      const elseStatementExp = elseStatement.getExpression();
+
+      if (Node.isBinaryExpression(elseStatementExp)) {
+        const res = this.binaryExpressionService.analyze(elseStatementExp);
+        if (res) vulns.push(...res);
+      }
+
+      elseStatement = elseStatement.getElseStatement();
+    }
+
+    return vulns;
   }
 }
