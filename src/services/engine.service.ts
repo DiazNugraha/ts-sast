@@ -19,6 +19,7 @@ import {
   VariableDeclarationService,
 } from "../services";
 import { NewExpressionService } from "../services/new-expression.service";
+import { inspectEqualityChain } from "../helpers";
 
 export class EngineService {
   constructor() {}
@@ -237,20 +238,29 @@ export class EngineService {
     const expressionNode = node.getExpression();
     const vulns: IVulnerability[] = [];
 
-    let elseStatement = node.getElseStatement();
-
     if (Node.isBinaryExpression(expressionNode)) {
-      const res = this.binaryExpressionService.analyze(expressionNode);
-      if (res) vulns.push(...res);
+      const branches = inspectEqualityChain(expressionNode);
+      if (branches.length > 0) {
+        branches.map((br) => {
+          const branchResults = this.binaryExpressionService.analyze(br);
+          vulns.push(...branchResults);
+        });
+      }
     }
 
+    let elseStatement = node.getElseStatement();
     while (elseStatement) {
       if (!Node.isIfStatement(elseStatement)) break;
       const elseStatementExp = elseStatement.getExpression();
 
       if (Node.isBinaryExpression(elseStatementExp)) {
-        const res = this.binaryExpressionService.analyze(elseStatementExp);
-        if (res) vulns.push(...res);
+        const branches = inspectEqualityChain(elseStatementExp);
+        if (branches.length > 0) {
+          branches.map((br) => {
+            const branchResults = this.binaryExpressionService.analyze(br);
+            vulns.push(...branchResults);
+          });
+        }
       }
 
       elseStatement = elseStatement.getElseStatement();

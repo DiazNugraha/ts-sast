@@ -33,7 +33,17 @@ config.secretKey = "hardcoded-signing-key-value";
 const secrets: Record<string, string> = {};
 secrets["authToken"] = "ghp_ExampleTokenString1234567890";
 
-if (secrets["a"] == "ghp_ExampleTokenString1234567890") {
-} else if (secrets["x"] == "ghp_ExampleTokenString1234567890") {
-} else if (secrets["authKey"] == "ghp_ExampleTokenString1234567890") {
+if (
+  secrets["a"] == "ghp_ExampleTokenString1234567890" ||
+  secrets["authKey"] == "ghp_ExampleTokenString1234567890" ||
+  secrets["c"] == "test"
+) {
+} else if (
+  secrets["x"] == "ghp_ExampleTokenString1234567890" &&
+  secrets["authKey"] == "ghp_ExampleTokenString1234567890"
+) {
+} else if (
+  secrets["a"] == "ghp_ExampleTokenString1234567890" ||
+  secrets["authKey"] == "ghp_ExampleTokenString1234567890"
+) {
 }
