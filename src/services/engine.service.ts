@@ -6,9 +6,7 @@ import {
   IfStatement,
   NewExpression,
   Node,
-  ReturnStatement,
   SourceFile,
-  SyntaxKind,
   ts,
   VariableDeclaration,
   VariableStatement,
@@ -33,7 +31,27 @@ export class EngineService {
   private readonly binaryExpressionService: BinaryExpressionService =
     new BinaryExpressionService();
 
-  analyze(sourceFile: SourceFile): IVulnerability[] {
+  scanFiles(sourceFiles: SourceFile[]) {
+    const results: IVulnerability[] = [];
+
+    sourceFiles.map((sourceFile) => {
+      const res = this.analyze(sourceFile);
+      results.push(...res);
+    });
+
+    console.log(
+      `Scan finished. Found ${results.length} security vulnerability/vulnerabilities:\n`,
+    );
+    results.forEach((f) => {
+      console.log(`[${f.cwe}] ${f.ruleId}`);
+      console.log(`  File: ${f.file}:${f.line}`);
+      console.log(`  Msg:  ${f.message}\n`);
+    });
+
+    process.exitCode = results.length > 0 ? 1 : 0;
+  }
+
+  private analyze(sourceFile: SourceFile): IVulnerability[] {
     const vulns: IVulnerability[] = [];
 
     sourceFile.getStatements().map((node) => {
@@ -61,14 +79,6 @@ export class EngineService {
       return this.handleVariableStatement(node);
     }
 
-    // Check Assignment Statements
-    else if (
-      Node.isBinaryExpression(node) &&
-      node.getOperatorToken().getKind() == SyntaxKind.EqualsToken
-    ) {
-      return this.handleAssigmentStatement(node);
-    }
-
     // Check Expression Statement
     else if (Node.isExpressionStatement(node)) {
       return this.handleExpressionStatement(node);
@@ -77,11 +87,6 @@ export class EngineService {
     // Check Function Declaration
     else if (Node.isFunctionDeclaration(node)) {
       return this.handleFunctionDeclaration(node);
-    }
-
-    // Check Return Statement
-    else if (Node.isReturnStatement(node)) {
-      return this.handleReturnStatement(node);
     }
 
     // Check If Statement
@@ -95,15 +100,6 @@ export class EngineService {
   private handleFunctionDeclaration(
     node: FunctionDeclaration,
   ): IVulnerability[] {
-    // const params = node
-    //   .getParameters()
-    //   .map((e) => `${e.getName()}: ${e.getType().getText()}`)
-    //   .join(", ");
-    //
-    // console.log(
-    //   `[FunctionDeclaration] Found declaration: ${node.getName()}(${params})`,
-    // );
-
     const vulns: IVulnerability[] = [];
 
     node.forEachChild((nd) => {
@@ -155,9 +151,6 @@ export class EngineService {
   private handleVariableDeclaration(
     node: VariableDeclaration,
   ): IVulnerability[] {
-    // console.log(
-    //   `[VariableDeclaration] Found var: ${node.getName()} = ${node.getInitializer()?.getText()}`,
-    // );
     const varName = node.getName();
 
     const initializer = node.getInitializer();
@@ -167,31 +160,13 @@ export class EngineService {
       return [];
     }
 
-    // Check if the right-hand side is an Arrow Function or Function Expression
-    if (
-      Node.isArrowFunction(initializer) ||
-      Node.isFunctionExpression(initializer)
-    ) {
-      // console.log(`[Function Assigned] '${varName}' is assigned a function.`);
-      // Inspect parameters or body of the assigned function
-      // const paramCount = initializer.getParameters().length;
-      // console.log(`  -> Parameters count: ${paramCount}`);
-    }
-
     // Check if the right-hand side is a Function Call (e.g., `const user = getUser();`)
-    else if (Node.isCallExpression(initializer)) {
-      // console.log(
-      //   `[Function Call Assigned] '${varName}' is assigned the result of: ${initializer.getExpression().getText()}`,
-      // );
-
+    if (Node.isCallExpression(initializer)) {
       return this.handleCallExpression(initializer);
     }
 
     // Check if the right-hand side is a Static Literal Value (e.g., string, number, boolean)
     else if (Node.isLiteralExpression(initializer)) {
-      // console.log(
-      //   `[Static Value Assigned] '${varName}' = ${initializer.getText()}`,
-      // );
       return this.variableDeclarationService.analyze(node);
     }
 
@@ -203,18 +178,6 @@ export class EngineService {
     else {
       return this.variableDeclarationService.analyze(node);
     }
-
-    return [];
-  }
-
-  private handleAssigmentStatement(
-    node: BinaryExpression,
-  ): IVulnerability | null {
-    // console.log(
-    //   `[AssignmentStatement] Found assignment: ${node.getLeft().getText()} = ${node.getRight().getText()}`,
-    // );
-
-    return null;
   }
 
   private handleBinaryExpression(node: BinaryExpression): IVulnerability[] {
@@ -227,11 +190,6 @@ export class EngineService {
 
   private handleNewExpression(node: NewExpression): IVulnerability[] {
     return this.newExpressionService.analyze(node);
-  }
-
-  private handleReturnStatement(node: ReturnStatement): IVulnerability | null {
-    // console.log(`[ReturnStatement] Found return on: ${node.getText()}`);
-    return null;
   }
 
   private handleIfStatement(node: IfStatement): IVulnerability[] {
