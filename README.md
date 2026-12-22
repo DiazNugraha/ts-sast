@@ -42,3 +42,32 @@ cd ts-sast-engine
 npm install
 npm run build
 ```
+
+## Usage
+
+```bash
+# Scan a repository
+npm run start /abs/path/to/project-repo/src
+
+# Using -- (recommended if passing CLI flags)
+npm run start -- /abs/path/to/project-repo/src
+```
+
+You can also invoke the compiled entry point directly
+
+```bash
+node dist/index.js -- /abs/path/to/project-repo/src
+```
+
+## Project Structure
+
+```text
+ts-sast/
+├── src/
+│   ├── helpers/   # common utility functions
+│   ├── rules/     # CWE independent checker functions
+│   ├── services/  # Engine & Expression classes
+│   ├── types/     # Type definitions & interfaces
+│   └── index.ts   # Main app entry point
+└── README.md
+```
