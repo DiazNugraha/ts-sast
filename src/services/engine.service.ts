@@ -18,6 +18,7 @@ import {
 } from "../services";
 import { NewExpressionService } from "../services/new-expression.service";
 import { inspectEqualityChain } from "../helpers";
+import { paintText } from "../helpers/colors";
 
 export class EngineService {
   constructor() {}
@@ -43,9 +44,12 @@ export class EngineService {
       `Scan finished. Found ${results.length} security vulnerability/vulnerabilities:\n`,
     );
     results.forEach((f) => {
-      console.log(`[${f.cwe}] ${f.ruleId}`);
+      const header = paintText(f.cwe, `[${f.cwe}] ${f.ruleId}`);
+      const message = paintText(f.cwe, f.message);
+
+      console.log(header);
       console.log(`  File: ${f.file}:${f.line}`);
-      console.log(`  Msg:  ${f.message}\n`);
+      console.log(`  Msg:  ${message}\n`);
     });
 
     process.exitCode = results.length > 0 ? 1 : 0;
