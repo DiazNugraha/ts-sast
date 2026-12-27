@@ -29,6 +29,7 @@ export class NewExpressionService {
           message:
             "Use of `new Function()` constructor is equivalent to `eval()` and can lead to arbitrary code execution.",
           line: node.getStartLineNumber(),
+          severity: "MEDIUM",
         };
       }
     }

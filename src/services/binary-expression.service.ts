@@ -60,6 +60,7 @@ export class BinaryExpressionService {
         cwe: "CWE-798",
         message: `Potential hardcoded credential assigned to '${targetName}'`,
         line: node.getStartLineNumber(),
+        severity: "MEDIUM",
       };
     }
 

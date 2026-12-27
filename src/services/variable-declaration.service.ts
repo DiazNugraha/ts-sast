@@ -47,6 +47,7 @@ export class VariableDeclarationService {
           cwe: "CWE-89",
           message: `Potential SQL Injection detected. Untrusted input flows into execution sink '${taintedSpan}'.`,
           line: node.getStartLineNumber(),
+          severity: "MEDIUM",
         };
       }
     }
@@ -71,6 +72,7 @@ export class VariableDeclarationService {
           cwe: "CWE-798",
           message: `Potential hardcoded credential assigned to '${name}'. Load secrets from environment variables or a secret manager instead.`,
           line: node.getStartLineNumber(),
+          severity: "LOW",
         };
       }
 
@@ -80,8 +82,8 @@ export class VariableDeclarationService {
           ruleId: "cwe-798-hardcoded-credential",
           cwe: "CWE-798",
           message: `Potential Embedded credentials in connection string assigned to '${name}'`,
-
           line: node.getStartLineNumber(),
+          severity: "LOW",
         };
       }
     }
@@ -109,6 +111,7 @@ export class VariableDeclarationService {
           cwe: "CWE-798",
           message: `Potential hardcoded credentials in object '${name}' for properties: ${taintedVars.map((tv) => `'${tv}'`).join(",")}`,
           line: node.getStartLineNumber(),
+          severity: "MEDIUM",
         };
       }
     }

@@ -24,7 +24,17 @@ export const cweColor: Record<string, (s: string) => string> = {
   "CWE-798": style.yellow,
 };
 
-export const paintText = (cwe: string, text: string): string => {
-  const paintCwe = cweColor[cwe] ?? style.red;
-  return paintCwe(style.bold(text));
+export const formatText = (vuln: IVulnerability): string => {
+  const cweTag =
+    vuln.severity === "HIGH"
+      ? style.badgeRed(vuln.cwe)
+      : vuln.severity === "MEDIUM"
+        ? style.red(style.bold(`[${vuln.cwe}]`))
+        : style.yellow(style.bold(`[${vuln.cwe}]`));
+
+  return [
+    `${cweTag} ${style.bold(vuln.ruleId)}`,
+    `  ${style.dim("File:")} ${style.cyan(vuln.file)}`,
+    `  ${style.dim("Msg :")} ${vuln.message}`,
+  ].join("\n");
 };

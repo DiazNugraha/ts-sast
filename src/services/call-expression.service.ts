@@ -68,6 +68,7 @@ export class CallExpressionService {
         cwe: "CWE-78",
         message: `Potential OS Command Injection detected. Untrusted input flows into execution sink '${exprText}'.`,
         line: node.getStartLineNumber(),
+        severity: "HIGH",
       };
     }
 
@@ -93,6 +94,7 @@ export class CallExpressionService {
             message:
               "Potential Eval Injection detected. Dynamic or untrusted input is passed into `eval()`.",
             line: node.getStartLineNumber(),
+            severity: "HIGH",
           };
         }
       }
@@ -112,6 +114,7 @@ export class CallExpressionService {
           message:
             "Code injection risk: passing a string argument to timers acts like `eval()`. Use a callback function instead.",
           line: node.getStartLineNumber(),
+          severity: "MEDIUM",
         };
       }
     }
@@ -125,6 +128,7 @@ export class CallExpressionService {
           message:
             "Use of `new Function()` constructor is equivalent to `eval()` and can lead to arbitrary code execution.",
           line: node.getStartLineNumber(),
+          severity: "MEDIUM",
         };
       }
     }
@@ -149,6 +153,7 @@ export class CallExpressionService {
         cwe: "CWE-328",
         message: `Insecure cryptographic hash algorithm detected (${args[0].getText()}). MD5 and SHA-1 are cryptographically broken and vulnerable to collision attacks.`,
         line: node.getStartLineNumber(),
+        severity: "LOW",
       };
     }
 
@@ -177,6 +182,7 @@ export class CallExpressionService {
         cwe: "CWE-89",
         message: `Potential SQL Injection detected. Untrusted input flows into execution sink '${exprText}'.`,
         line: node.getStartLineNumber(),
+        severity: "HIGH",
       };
     }
 
@@ -198,6 +204,7 @@ export class CallExpressionService {
         cwe: "CWE-22",
         message: `Potential Path Traversal detected in '${methodName}'. Verify and canonicalize the resolved path against a safe base directory.`,
         line: node.getStartLineNumber(),
+        severity: "MEDIUM",
       };
     }
 
