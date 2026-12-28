@@ -1,3 +1,5 @@
+import { formatClickableLocation } from "./location";
+
 const useColor =
   process.stdout.isTTY && !process.env.NO_COLOR && process.env.TERM !== "dumb";
 
@@ -32,9 +34,11 @@ export const formatText = (vuln: IVulnerability): string => {
         ? style.red(style.bold(`[${vuln.cwe}]`))
         : style.yellow(style.bold(`[${vuln.cwe}]`));
 
+  const location = formatClickableLocation(vuln.file, vuln.line);
+
   return [
     `${cweTag} ${style.bold(vuln.ruleId)}`,
-    `  ${style.dim("File:")} ${style.cyan(vuln.file)}`,
+    `  ${style.dim("File:")} ${style.cyan(location)}`,
     `  ${style.dim("Msg :")} ${vuln.message}`,
   ].join("\n");
 };
